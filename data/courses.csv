@@ -1,0 +1,12 @@
+# Legacy course catalogue (pipe-delimited)
+# COURSE_CODE|COURSE_NAME|MAX_STUDENTS|WEEKDAY|BEGIN|FINISH|REQUIRED_COURSES
+CS101|Introduction to Programming|3|Monday|09:00|10:30|
+CS201|Data Structures|3|Tuesday|11:00|12:30|CS101
+CS301|Algorithms|3|Wednesday|13:00|14:30|CS201
+MATH101|Calculus I|3|Monday|11:00|12:30|
+MATH201|Linear Algebra|3|Thursday|09:00|10:30|MATH101
+PHYS101|Physics I|3|Friday|10:00|11:30|
+BUS101|Business Foundations|3|Tuesday|09:00|10:30|
+BUS210|Marketing Principles|3|Wednesday|09:00|10:30|BUS101
+# Intentional overlapping slot with CS201 for conflict demos
+STAT110|Intro Statistics|3|Tuesday|11:30|13:00|
