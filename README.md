@@ -24,10 +24,6 @@ Work was split so each member owns **two data structures**, **at least one patte
 | **Sahasri Nunemuntala** (N10010782) | `Queue` waitlist and auto-enrol; `List` collections (hierarchy children, search results, enrolled roster) | **Adapter** (`CsvCourseAdapter`) and **Template Method** (enrolment / waitlist reports) | Sample CSV; UML class diagram |
 | **Hassana Abdullahi** (N10000326) | `HashSet` prerequisites (`IsSubsetOf`); `Stack` undo history | **State** (`Open` / `Full` / `Closed`) | Student and Admin console UI; technical report |
 
-**Presentation order:** Kelvin → Sahasri → Hassana (foundation, then remaining patterns, then live demo).
-
-Each person also owns the **tests** for their area. Task IDs are in `docs/TaskBoard.md`.
-
 ---
 
 ## Requirements
