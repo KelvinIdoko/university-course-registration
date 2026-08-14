@@ -5,6 +5,16 @@
 **Deliverable:** Console application (C# / .NET 10)  
 **Patterns:** Composite, State, Adapter, Template Method  
 
+**Group members**
+
+| Name | Student ID | Primary contribution |
+|------|------------|----------------------|
+| Kelvin Idoko | N01777723 | Sorted linked list, Dictionary catalogue, Composite hierarchy, search/register |
+| Sahasri Nunemuntala | N10010782 | Queue waitlist, List collections, CSV Adapter, Template Method reports, UML |
+| Hassana Abdullahi | N10000326 | HashSet prerequisites, Stack undo, State machine, console UI, technical report |
+
+A full task-to-owner map is in `docs/TaskBoard.md`.
+
 ---
 
 ### 1. Introduction
