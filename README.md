@@ -232,8 +232,6 @@ data/courses.csv                 Legacy pipe-delimited catalogue
 docs/
   TechnicalReport.md             Written report
   UMLClassDiagram.png            Class diagram image
-  UMLClassDiagram.md / .html     Mermaid / browser UML
-  class-diagram.mmd              Mermaid source
   TaskBoard.md                   Sprint / task evidence
 src/CourseRegistration/
   Models/                        Course, Student, TimeSlot, …
