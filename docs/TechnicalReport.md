@@ -146,20 +146,25 @@ This section mirrors the brief’s functional requirements and shows where each 
 
 ### 6. Testing strategy
 
-xUnit suite under `tests/CourseRegistration.Tests` (12 cases, minimum required is 10):
+The project uses both **unit tests** (structures, patterns, and isolated behaviours) and **integration tests** (end-to-end register/drop/search/conflict flow through `RegistrationPlatform`).
+
+xUnit suite under `tests/CourseRegistration.Tests` (15 cases, minimum required is 10):
 
 1. Sorted list insertion order  
 2. Adjacent conflict detection  
 3. Prerequisite `IsSubsetOf` eligibility  
-4. Open → Full state transition + waitlist  
-5. Closed state rejection  
-6. Waitlist promotion on drop  
-7. Stack-based undo  
-8. Composite recursive seat counts  
-9. CSV adapter conversion  
-10. Template Method report structure  
-11. Integration: prereq failure, conflict warning, search, drop  
-12. Catalogue dictionary keyed by code  
+4. Stronger prereq edge case (2 required → reject one / accept both via register)  
+5. Open → Full state transition + waitlist  
+6. Closed state rejection  
+7. Waitlist promotion on drop  
+8. Stack-based undo of Add  
+9. Multiple waitlisted students — FIFO promotes the front of the Queue  
+10. Stack-based undo of Drop restores enrolment  
+11. Composite recursive seat counts  
+12. CSV adapter conversion  
+13. Template Method report structure  
+14. Integration: prereq failure, conflict warning, search, drop  
+15. Catalogue dictionary keyed by code  
 
 Run with `dotnet test`.
 

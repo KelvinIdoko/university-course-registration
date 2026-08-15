@@ -68,6 +68,34 @@ public class PrerequisiteTests
         Assert.False(missing.MeetsPrerequisites(course));
         Assert.Equal(new[] { "MATH101" }, missing.MissingPrerequisites(course).ToArray());
     }
+
+    [Fact]
+    public void RegisterForCourse_RejectsOneOfTwoPrereqs_AcceptsWhenBothComplete()
+    {
+        // Stronger HashSet.IsSubsetOf evidence through the real registration API:
+        // course needs 2 prereqs → only 1 rejects; both accepts.
+        var platform = new RegistrationPlatform();
+        platform.LoadCourses(new InlineCourseSource(
+            new Course(
+                "CS201",
+                "Data Structures",
+                3,
+                new TimeSlot(DayOfWeek.Tuesday, new TimeOnly(11, 0), new TimeOnly(12, 30)),
+                new[] { "CS101", "MATH101" })));
+
+        platform.RegisterStudent("S_PARTIAL", "One Prereq", new[] { "CS101" });
+        platform.RegisterStudent("S_READY", "Both Prereqs", new[] { "CS101", "MATH101" });
+
+        Assert.Equal(
+            RegistrationOutcome.RejectedPrerequisites,
+            platform.RegisterForCourse("S_PARTIAL", "CS201").Outcome);
+        Assert.False(platform.GetStudent("S_PARTIAL").IsRegisteredFor("CS201"));
+
+        Assert.Equal(
+            RegistrationOutcome.Enrolled,
+            platform.RegisterForCourse("S_READY", "CS201").Outcome);
+        Assert.True(platform.GetStudent("S_READY").IsRegisteredFor("CS201"));
+    }
 }
 
 public class StatePatternTests
@@ -150,6 +178,62 @@ public class WaitlistAndUndoTests
         Assert.Equal(RegistrationOutcome.Undone, undo.Outcome);
         Assert.False(platform.GetStudent("S1").IsRegisteredFor("CS101"));
         Assert.Empty(platform.GetStudent("S1").RegistrationHistory);
+    }
+
+    [Fact]
+    public void Drop_PromotesFrontOfMultipleWaitlistedStudents_FifoOrder()
+    {
+        // Capacity 1: enrol S1, then put S2/S3/S4 on the waitlist Queue.
+        // Dropping S1 must auto-enrol the front (S2); S3 then S4 remain waiting (FIFO).
+        var platform = new RegistrationPlatform();
+        platform.LoadCourses(new InlineCourseSource(
+            new Course("CS101", "Intro", 1,
+                new TimeSlot(DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(10, 0)))));
+        platform.RegisterStudent("S1", "Alice");
+        platform.RegisterStudent("S2", "Bob");
+        platform.RegisterStudent("S3", "Cara");
+        platform.RegisterStudent("S4", "Dan");
+
+        Assert.Equal(RegistrationOutcome.Enrolled, platform.RegisterForCourse("S1", "CS101").Outcome);
+        Assert.Equal(RegistrationOutcome.Waitlisted, platform.RegisterForCourse("S2", "CS101").Outcome);
+        Assert.Equal(RegistrationOutcome.Waitlisted, platform.RegisterForCourse("S3", "CS101").Outcome);
+        Assert.Equal(RegistrationOutcome.Waitlisted, platform.RegisterForCourse("S4", "CS101").Outcome);
+
+        Course course = platform.GetCourse("CS101");
+        Assert.Equal(3, course.Waitlist.Count);
+        Assert.Equal(new[] { "S2", "S3", "S4" }, course.Waitlist.Select(s => s.Id).ToArray());
+
+        RegistrationResult drop = platform.DropCourse("S1", "CS101");
+        Assert.Equal(RegistrationOutcome.Dropped, drop.Outcome);
+        Assert.Contains("Auto-enrolled", drop.Message);
+        Assert.Contains("S2", drop.Message);
+
+        Assert.False(platform.GetStudent("S1").IsRegisteredFor("CS101"));
+        Assert.True(platform.GetStudent("S2").IsRegisteredFor("CS101"));
+        Assert.False(platform.GetStudent("S3").IsRegisteredFor("CS101"));
+        Assert.False(platform.GetStudent("S4").IsRegisteredFor("CS101"));
+
+        Assert.Equal(2, course.Waitlist.Count);
+        Assert.Equal(new[] { "S3", "S4" }, course.Waitlist.Select(s => s.Id).ToArray());
+    }
+
+    [Fact]
+    public void Undo_AfterDrop_RestoresEnrolmentUsingStack()
+    {
+        // Proves Stack<RegistrationAction> undoes Drop as well as Add:
+        // register → drop → undo → course is restored on the timetable.
+        var platform = CreatePlatform();
+        Assert.Equal(RegistrationOutcome.Enrolled, platform.RegisterForCourse("S1", "CS101").Outcome);
+        Assert.True(platform.GetStudent("S1").IsRegisteredFor("CS101"));
+
+        Assert.Equal(RegistrationOutcome.Dropped, platform.DropCourse("S1", "CS101").Outcome);
+        Assert.False(platform.GetStudent("S1").IsRegisteredFor("CS101"));
+
+        RegistrationResult undo = platform.UndoLastAction("S1");
+        Assert.Equal(RegistrationOutcome.Undone, undo.Outcome);
+        Assert.Contains("DROP", undo.Message);
+        Assert.True(platform.GetStudent("S1").IsRegisteredFor("CS101"));
+        Assert.Contains(platform.GetStudent("S1").Timetable, c => c.Code == "CS101");
     }
 }
 

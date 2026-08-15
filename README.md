@@ -62,22 +62,25 @@ If the build fails because `CourseRegistration.exe` is locked, close a running c
 dotnet test
 ```
 
-There are **12** xUnit cases in `tests/CourseRegistration.Tests/PlatformTests.cs` (minimum required: 10). Expect all to pass.
+There are **15** xUnit cases in `tests/CourseRegistration.Tests/PlatformTests.cs` (minimum required: 10). Expect all to pass.
 
 | # | Test | What it checks |
 |---|------|----------------|
 | 1 | `Insert_KeepsItemsSortedByComparison` | Sorted linked list order |
 | 2 | `FindAdjacentConflicts_DetectsOnlyOverlappingNeighbours` | Adjacent-node conflict detection |
 | 3 | `MeetsPrerequisites_UsesIsSubsetOf` | HashSet prerequisite check |
-| 4 | `OpenState_EnrollsUntilCapacityReached_ThenBecomesFull` | State Open → Full + waitlist |
-| 5 | `ClosedState_RejectsRegistration` | Closed state rejects |
-| 6 | `Drop_PromotesFrontOfWaitlistQueue` | Queue auto-enrol on drop |
-| 7 | `Undo_ReversesLastAddUsingStack` | Stack undo |
-| 8 | `Department_CountsSeatsRecursively` | Composite seat roll-up |
-| 9 | `CsvCourseAdapter_ConvertsLegacyRowsIntoCourses` | Adapter CSV → Course |
-| 10 | `TemplateMethod_ReportsContainHeaderBodyFooterStructure` | Report skeleton |
-| 11 | `Integration_RegisterDropConflictAndSearchFlow` | Combined registration flow |
-| 12 | `Catalogue_IsDictionaryKeyedByCourseCode` | Dictionary catalogue |
+| 4 | `RegisterForCourse_RejectsOneOfTwoPrereqs_AcceptsWhenBothComplete` | 2 prereqs: reject 1 / accept both |
+| 5 | `OpenState_EnrollsUntilCapacityReached_ThenBecomesFull` | State Open → Full + waitlist |
+| 6 | `ClosedState_RejectsRegistration` | Closed state rejects |
+| 7 | `Drop_PromotesFrontOfWaitlistQueue` | Queue auto-enrol on drop |
+| 8 | `Undo_ReversesLastAddUsingStack` | Stack undo of Add |
+| 9 | `Drop_PromotesFrontOfMultipleWaitlistedStudents_FifoOrder` | 3 waitlisted; FIFO promotes first |
+| 10 | `Undo_AfterDrop_RestoresEnrolmentUsingStack` | Stack undo of Drop restores course |
+| 11 | `Department_CountsSeatsRecursively` | Composite seat roll-up |
+| 12 | `CsvCourseAdapter_ConvertsLegacyRowsIntoCourses` | Adapter CSV → Course |
+| 13 | `TemplateMethod_ReportsContainHeaderBodyFooterStructure` | Report skeleton |
+| 14 | `Integration_RegisterDropConflictAndSearchFlow` | Combined registration flow |
+| 15 | `Catalogue_IsDictionaryKeyedByCourseCode` | Dictionary catalogue |
 
 ---
 
@@ -239,7 +242,7 @@ src/CourseRegistration/
   Patterns/                      Composite, State, Adapter, TemplateMethod
   Services/                      RegistrationPlatform
   ConsoleApplication.cs          Menus and I/O
-tests/CourseRegistration.Tests/  12 automated tests
+tests/CourseRegistration.Tests/  15 automated tests
 ScreenshotsAndOutputs.docx       Optional screenshot pack
 ```
 
