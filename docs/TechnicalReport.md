@@ -120,14 +120,14 @@ This section mirrors the brief’s functional requirements and shows where each 
 
 ### 4. Data structure justification (summary)
 
-| Structure | Location | Why chosen | Typical cost |
-|-----------|----------|------------|--------------|
-| **Dictionary&lt;string, Course&gt;** | `RegistrationPlatform` catalogue | Fast lookup by course code. | Average **O(1)** get/add |
-| **HashSet&lt;string&gt;** | Prerequisites + completed courses | Fast membership; `IsSubsetOf` eligibility. | Average **O(1)** contains; subset check **O(p)** in prereq size |
-| **Queue&lt;Student&gt;** | `Course.Waitlist` | Fair FIFO auto-enrolment. | **O(1)** enqueue/dequeue |
-| **Stack&lt;RegistrationAction&gt;** | `Student.RegistrationHistory` | LIFO undo of latest add/drop. | **O(1)** push/pop |
-| **Sorted linked list** | `Student.Timetable` | Day/time order; adjacent-node conflict checks. | Insert **O(n)**; adjacent conflicts **O(n)** |
-| **List&lt;T&gt;** | Department children, search results, enrolled roster | Ordered collections for hierarchy and queries. | Index **O(1)**; scan **O(n)** |
+| Structure | Location | Why chosen |
+|-----------|----------|------------|
+| **Dictionary&lt;string, Course&gt;** | `RegistrationPlatform` catalogue | Fast lookup by course code. |
+| **HashSet&lt;string&gt;** | Prerequisites + completed courses | Fast membership; `IsSubsetOf` eligibility. |
+| **Queue&lt;Student&gt;** | `Course.Waitlist` | Fair FIFO auto-enrolment. |
+| **Stack&lt;RegistrationAction&gt;** | `Student.RegistrationHistory` | LIFO undo of latest add/drop. |
+| **Sorted linked list** | `Student.Timetable` | Day/time order; adjacent-node conflict checks. |
+| **List&lt;T&gt;** | Department children, search results, enrolled roster | Ordered collections for hierarchy and queries. |
 
 ---
 
@@ -142,13 +142,11 @@ This section mirrors the brief’s functional requirements and shows where each 
 7. On drop: remove enrolment/timetable entry, push `Drop`, then `PromoteFromWaitlist()` (Queue).  
 8. Undo pops the stack and reverses the action.
 
-State transitions are surfaced in registration/drop messages (e.g. `[CS101: Open → Full]`) so the State pattern is visible during demos.
-
 ---
 
 ### 6. Testing strategy
 
-xUnit suite under `tests/CourseRegistration.Tests` (17 cases, minimum required is 10):
+xUnit suite under `tests/CourseRegistration.Tests` (12 cases, minimum required is 10):
 
 1. Sorted list insertion order  
 2. Adjacent conflict detection  
@@ -162,11 +160,6 @@ xUnit suite under `tests/CourseRegistration.Tests` (17 cases, minimum required i
 10. Template Method report structure  
 11. Integration: prereq failure, conflict warning, search, drop  
 12. Catalogue dictionary keyed by code  
-13. Empty-stack undo failure  
-14. Already enrolled + duplicate waitlist rejection  
-15. Open → Full message on last seat  
-16. Search returns ordered `List<Course>`  
-17. Adapter rejects invalid capacity  
 
 Run with `dotnet test`.
 
@@ -192,21 +185,6 @@ dotnet test
 ```
 
 Sample data: `data/courses.csv`. Seeded student/admin logins are documented in `README.md`. Optional screenshot evidence may be kept in `ScreenshotsAndOutputs.docx`.
-
----
-
-### 8.1 Live demo script (~3 minutes)
-
-| Step | Who | Action | What to point out |
-|------|-----|--------|-------------------|
-| 1 | Kelvin | Run app → Student login `S1001` / `kelvin123` | Catalogue is a Dictionary; search returns a List |
-| 2 | Kelvin | Register `CS201`, then `STAT110` | Soft conflict warning; sorted timetable + adjacent check |
-| 3 | Sahasri | Use `S1003` (no prereqs) on `CS201` | HashSet `IsSubsetOf` hard block |
-| 4 | Sahasri | Fill a capacity-3 course with 3 students, 4th waitlists | Queue + State Open → Full message |
-| 5 | Sahasri | Drop one enrolled student | FIFO auto-enrol from waitlist |
-| 6 | Hassana | Undo last action | Stack LIFO |
-| 7 | Hassana | Admin `ADMIN` / `admin123` → close a section, reopen | State Closed / reopen |
-| 8 | Hassana | Department seats + enrolment/waitlist reports | Composite + Template Method |
 
 ---
 
