@@ -284,6 +284,82 @@ public class ReportAndIntegrationTests
         Assert.True(platform.Catalogue.ContainsKey("MATH101"));
         Assert.Equal("MATH101", platform.Catalogue["math101"].Code);
     }
+
+    [Fact]
+    public void Undo_WithEmptyStack_FailsClearly()
+    {
+        var platform = new RegistrationPlatform();
+        platform.RegisterStudent("S1", "Alice");
+        RegistrationResult result = platform.UndoLastAction("S1");
+        Assert.Equal(RegistrationOutcome.Failed, result.Outcome);
+        Assert.Contains("No registration actions", result.Message);
+    }
+
+    [Fact]
+    public void Register_RejectsAlreadyEnrolledAndDuplicateWaitlist()
+    {
+        var platform = new RegistrationPlatform();
+        platform.LoadCourses(new InlineCourseSource(
+            new Course("CS101", "Intro", 1,
+                new TimeSlot(DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(10, 0)))));
+        platform.RegisterStudent("S1", "Alice");
+        platform.RegisterStudent("S2", "Bob");
+        platform.RegisterStudent("S3", "Cara");
+
+        Assert.Equal(RegistrationOutcome.Enrolled, platform.RegisterForCourse("S1", "CS101").Outcome);
+        Assert.Equal(RegistrationOutcome.RejectedAlreadyRegistered, platform.RegisterForCourse("S1", "CS101").Outcome);
+
+        Assert.Equal(RegistrationOutcome.Waitlisted, platform.RegisterForCourse("S2", "CS101").Outcome);
+        Assert.Equal(RegistrationOutcome.RejectedDuplicateWaitlist, platform.RegisterForCourse("S2", "CS101").Outcome);
+        Assert.Equal(RegistrationOutcome.Waitlisted, platform.RegisterForCourse("S3", "CS101").Outcome);
+    }
+
+    [Fact]
+    public void FillingLastSeat_ReportsOpenToFullStateChange()
+    {
+        var platform = new RegistrationPlatform();
+        platform.LoadCourses(new InlineCourseSource(
+            new Course("CS101", "Intro", 1,
+                new TimeSlot(DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(10, 0)))));
+        platform.RegisterStudent("S1", "Alice");
+
+        RegistrationResult result = platform.RegisterForCourse("S1", "CS101");
+        Assert.Equal(RegistrationOutcome.Enrolled, result.Outcome);
+        Assert.Contains("Open → Full", result.Message);
+        Assert.Equal("Full", platform.GetCourse("CS101").StateName);
+    }
+
+    [Fact]
+    public void SearchCourses_ReturnsListOrderedByCode()
+    {
+        var platform = new RegistrationPlatform();
+        platform.LoadCourses(new InlineCourseSource(
+            new Course("CS201", "Data Structures", 3,
+                new TimeSlot(DayOfWeek.Tuesday, new TimeOnly(11, 0), new TimeOnly(12, 0))),
+            new Course("CS101", "Intro", 3,
+                new TimeSlot(DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(10, 0)))));
+
+        List<Course> all = platform.SearchCourses("");
+        Assert.IsType<List<Course>>(all);
+        Assert.Equal(new[] { "CS101", "CS201" }, all.Select(c => c.Code).ToArray());
+    }
+
+    [Fact]
+    public void CsvCourseAdapter_RejectsInvalidCapacity()
+    {
+        string temp = Path.Combine(Path.GetTempPath(), $"bad_courses_{Guid.NewGuid():N}.csv");
+        File.WriteAllText(temp, "CS101|Intro|not-a-number|Monday|09:00|10:00|\n");
+
+        try
+        {
+            var adapter = new CsvCourseAdapter(temp);
+            Assert.Throws<FormatException>(() => adapter.LoadCourses().ToList());
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
+    }
 }
 
 // Test double for ICourseDataSource.

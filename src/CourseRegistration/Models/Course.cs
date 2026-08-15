@@ -44,6 +44,9 @@ public sealed class Course : ICatalogueComponent
     public string StateName => _state.Name;
     public int AvailableSeats => Math.Max(0, Capacity - EnrolmentCount);
 
+    // Set whenever TransitionTo actually changes Open/Full/Closed (for UI / demos).
+    public string? LastStateChange { get; private set; }
+
     public Course(
         string code,
         string title,
@@ -155,7 +158,15 @@ public sealed class Course : ICatalogueComponent
             TransitionTo(OpenState.Instance);
     }
 
-    private void TransitionTo(ISectionState newState) => _state = newState;
+    private void TransitionTo(ISectionState newState)
+    {
+        if (!ReferenceEquals(_state, newState))
+            LastStateChange = $"{_state.Name} → {newState.Name}";
+        else
+            LastStateChange = null;
+
+        _state = newState;
+    }
 
     // ----- COMPOSITE leaf: a Course is a tiny node that reports its own seats -----
     public int CountTotalSeats() => Capacity;

@@ -24,6 +24,13 @@ Work was split so each member owns **two data structures**, **at least one patte
 | **Sahasri Nunemuntala** (N10010782) | `Queue` waitlist and auto-enrol; `List` collections (hierarchy children, search results, enrolled roster) | **Adapter** (`CsvCourseAdapter`) and **Template Method** (enrolment / waitlist reports) | Sample CSV; UML class diagram |
 | **Hassana Abdullahi** (N10000326) | `HashSet` prerequisites (`IsSubsetOf`); `Stack` undo history | **State** (`Open` / `Full` / `Closed`) | Student and Admin console UI; technical report |
 
+<<<<<<< HEAD
+=======
+**Presentation order:** Kelvin → Sahasri → Hassana (foundation, then remaining patterns, then live demo).
+
+Each person also owns the **tests** for their area. Task IDs are in `docs/TaskBoard.md`.
+
+>>>>>>> f81265d (Improve demo polish: state transition messages, edge-case tests, and docs.)
 ---
 
 ## Requirements
@@ -62,7 +69,11 @@ If the build fails because `CourseRegistration.exe` is locked, close a running c
 dotnet test
 ```
 
+<<<<<<< HEAD
 There are **12** xUnit cases in `tests/CourseRegistration.Tests/PlatformTests.cs` (minimum required: 10). Expect all to pass.
+=======
+There are **17** xUnit cases in `tests/CourseRegistration.Tests/PlatformTests.cs` (minimum required: 10). Expect all to pass.
+>>>>>>> f81265d (Improve demo polish: state transition messages, edge-case tests, and docs.)
 
 | # | Test | What it checks |
 |---|------|----------------|
@@ -78,6 +89,27 @@ There are **12** xUnit cases in `tests/CourseRegistration.Tests/PlatformTests.cs
 | 10 | `TemplateMethod_ReportsContainHeaderBodyFooterStructure` | Report skeleton |
 | 11 | `Integration_RegisterDropConflictAndSearchFlow` | Combined registration flow |
 | 12 | `Catalogue_IsDictionaryKeyedByCourseCode` | Dictionary catalogue |
+<<<<<<< HEAD
+=======
+| 13 | `Undo_WithEmptyStack_FailsClearly` | Empty Stack undo |
+| 14 | `Register_RejectsAlreadyEnrolledAndDuplicateWaitlist` | Duplicate enrol / waitlist |
+| 15 | `FillingLastSeat_ReportsOpenToFullStateChange` | Visible Open → Full transition |
+| 16 | `SearchCourses_ReturnsListOrderedByCode` | Search returns `List<Course>` |
+| 17 | `CsvCourseAdapter_RejectsInvalidCapacity` | Adapter validation |
+
+---
+
+## Live demo script (~3 minutes)
+
+| Step | Login | Action | Talk track |
+|------|-------|--------|------------|
+| 1 | Student `S1001` / `kelvin123` | Search courses; register `CS201` then `STAT110` | Dictionary catalogue; sorted timetable; soft conflict |
+| 2 | Student `S1003` / `sahasri123` | Try `CS201` | HashSet prerequisites hard block |
+| 3 | Students fill one course to capacity, 4th joins waitlist | Register until Full | Queue + `[Code: Open → Full]` |
+| 4 | Drop an enrolled student | Drop | FIFO auto-enrol from waitlist |
+| 5 | Same student | Undo last action | Stack LIFO |
+| 6 | Admin `ADMIN` / `admin123` | Close/reopen section; department seats; reports | State, Composite, Template Method |
+>>>>>>> f81265d (Improve demo polish: state transition messages, edge-case tests, and docs.)
 
 ---
 
@@ -239,7 +271,11 @@ src/CourseRegistration/
   Patterns/                      Composite, State, Adapter, TemplateMethod
   Services/                      RegistrationPlatform
   ConsoleApplication.cs          Menus and I/O
+<<<<<<< HEAD
 tests/CourseRegistration.Tests/  12 automated tests
+=======
+tests/CourseRegistration.Tests/  17 automated tests
+>>>>>>> f81265d (Improve demo polish: state transition messages, edge-case tests, and docs.)
 ScreenshotsAndOutputs.docx       Optional screenshot pack
 ```
 

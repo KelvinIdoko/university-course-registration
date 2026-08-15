@@ -141,6 +141,7 @@ public sealed class RegistrationPlatform
 
         // State pattern decides: Enrolled / Waitlisted / RejectedClosed.
         RegistrationResult result = course.Register(student);
+        string message = WithStateChange(course, result.Message);
 
         if (result.Outcome == RegistrationOutcome.Enrolled)
         {
@@ -152,17 +153,20 @@ public sealed class RegistrationPlatform
             {
                 return new RegistrationResult(
                     RegistrationOutcome.Enrolled,
-                    $"{result.Message} WARNING: schedule conflict with {string.Join(", ", wouldConflict)}.");
+                    $"{message} WARNING: schedule conflict with {string.Join(", ", wouldConflict)}.");
             }
+
+            return new RegistrationResult(result.Outcome, message);
         }
-        else if (result.Outcome == RegistrationOutcome.Waitlisted)
+
+        if (result.Outcome == RegistrationOutcome.Waitlisted)
         {
             // Record undo info for waitlist joins as well (undo removes from Queue).
             student.RegistrationHistory.Push(
                 new RegistrationAction(RegistrationActionType.Add, course.Code));
         }
 
-        return result;
+        return new RegistrationResult(result.Outcome, message);
     }
 
     // Drop a course from the timetable, then auto-enrol the front waitlisted student if any
@@ -187,11 +191,20 @@ public sealed class RegistrationPlatform
             promoted.RegistrationHistory.Push(new RegistrationAction(RegistrationActionType.Add, course.Code));
             return new RegistrationResult(
                 RegistrationOutcome.Dropped,
-                $"Dropped {course.Code}. Auto-enrolled waitlisted student {promoted.Id} ({promoted.Name}).");
+                WithStateChange(
+                    course,
+                    $"Dropped {course.Code}. Auto-enrolled waitlisted student {promoted.Id} ({promoted.Name})."));
         }
 
-        return RegistrationResult.Dropped(course.Code);
+        return new RegistrationResult(
+            RegistrationOutcome.Dropped,
+            WithStateChange(course, RegistrationResult.Dropped(course.Code).Message));
     }
+
+    private static string WithStateChange(Course course, string message) =>
+        string.IsNullOrEmpty(course.LastStateChange)
+            ? message
+            : $"{message} [{course.Code}: {course.LastStateChange}]";
 
     // Undo uses Stack LIFO: Pop the latest RegistrationAction and reverse it.
     // Undo of ADD removes enrolment/waitlist; undo of DROP tries to re-register.

@@ -822,13 +822,17 @@ public sealed class ConsoleApplication
 
         if (action == "C")
         {
+            string before = course.StateName;
             course.CloseRegistration();
-            Console.WriteLine($"{course.Code} is now Closed.");
+            Console.WriteLine($"{course.Code}: {before} → Closed (registration rejected until reopen).");
         }
         else if (action == "R")
         {
             course.ReopenRegistration();
-            Console.WriteLine($"{course.Code} is now {course.StateName}.");
+            Console.WriteLine(
+                string.IsNullOrEmpty(course.LastStateChange)
+                    ? $"{course.Code} is now {course.StateName}."
+                    : $"{course.Code}: {course.LastStateChange}.");
         }
         else
         {
